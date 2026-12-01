@@ -153,7 +153,7 @@ As categorias de perfil olfativo também devem ter nomes padronizados, sem dupli
 
 O Compose publica a porta somente em `127.0.0.1` e guarda os dados no volume `postgres_data`. `docker compose down` para e remove o container, mas preserva o volume. **`docker compose down -v` apaga também o volume e os dados locais; use apenas se quiser resetar o banco intencionalmente.**
 
-O valor de senha do `.env.example` é exclusivamente para desenvolvimento local. Não o reutilize em ambientes públicos ou de produção.
+O valor de senha em `.env.example` é apenas um placeholder: substitua-o no `.env` local. Nunca reutilize credenciais de desenvolvimento em ambientes públicos ou de produção.
 O Prisma Client gerado fica em `generated/prisma/`, fora de `src/`, e é ignorado pelo Git. Importe-o desse caminho no código da aplicação.
 
 ## Etapas e tarefas
