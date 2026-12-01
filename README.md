@@ -80,8 +80,11 @@ O MVP começa com uma pergunta para manter o atendimento rápido. Perguntas sobr
 - Notas são registros relacionados ao perfume, cada uma com seu nome e etapa (topo, coração ou fundo).
 - Os perfis olfativos são uma lista controlada; `Perfume_Perfil` associa os perfumes aos perfis sem repetir o nome do perfil em cada perfume.
 - A relação com outro perfume deve indicar seu tipo: inspiração, semelhante ou autoral. Esses conceitos não devem ser tratados como equivalentes.
+- Para referências de inspiração/semelhança, o nome é obrigatório e a marca é opcional quando a fonte não a informa; para uma fragrância autoral, não há perfume de referência.
 - O volume será registrado na apresentação comercial, não diretamente na fragrância.
 - Para a primeira carga do catálogo de teste, usar 100 ml como suposição para todos os produtos, conforme decisão inicial do projeto. Esse valor não foi confirmado individualmente nas fichas do PDF e deve ser corrigido se algum produto for identificado com outro volume.
+- Os dados iniciais ficarão em `prisma/seed-data.ts`; `prisma/seed.ts` será responsável por persistir as relações no PostgreSQL.
+- Os itens iniciais serão marcados como disponíveis apenas para desenvolvimento/demonstração; a disponibilidade real deve ser revisada antes do uso na loja.
 - A amostra de 12 perfumes transcrita do PDF foi aprovada para servir de base de teste.
 - As etiquetas olfativas iniciais foram aceitas como rascunho do MVP; devem ser validadas com a experiência de venda antes de orientar recomendações reais.
 - O catálogo pode ser carregado inicialmente por dados de seed/importação. JSON pode ser um formato de entrada; PostgreSQL será a base usada pela aplicação.
@@ -122,7 +125,7 @@ Este dicionário descreve os dados necessários sem definir tipos de banco ou si
 | Perfume | Identificador, marca e nome da fragrância; marca e nome obrigatórios. Os dados olfativos compartilhados pertencem a esta entidade. |
 | Apresentação | Identificador, perfume e volume; representa um tamanho comercial da fragrância. A carga inicial assume 100 ml para todos os produtos, com correção caso seja identificado algum volume diferente. |
 | Nota do Perfume | Identificador, perfume, etapa e nome da nota; todos obrigatórios. Etapa limitada a topo, coração ou fundo. Não repetir a mesma nota na mesma etapa do mesmo perfume. |
-| Referência | Identificador, perfume, tipo, nome e marca da referência quando aplicável. Tipo obrigatório: inspiração, semelhante ou autoral. Nome/marca de referência obrigatórios para inspiração e semelhante; não se aplicam para autoral. Um perfume pode ter mais de uma referência. |
+| Referência | Identificador, perfume, tipo, nome e marca da referência quando aplicável. Tipo obrigatório: inspiração, semelhante ou autoral. Nome obrigatório para inspiração e semelhante; marca opcional se não constar na fonte. Nome e marca não se aplicam para autoral. Um perfume pode ter mais de uma referência. |
 | Perfil Olfativo | Identificador e nome da categoria controlada; nome obrigatório. |
 | Perfume_Perfil | Liga perfume e perfil; ambos obrigatórios e o mesmo par não pode se repetir. |
 | Loja | Identificador e nome; nome obrigatório. |
@@ -133,11 +136,24 @@ As categorias de perfil olfativo também devem ter nomes padronizados, sem dupli
 ## Tecnologias escolhidas para o projeto
 
 - Backend: Node.js, TypeScript e Fastify.
-- Banco de dados: PostgreSQL em Docker.
+- Banco de dados: PostgreSQL 17 em Docker Compose para desenvolvimento local.
 - ORM: Prisma ORM 7.10.1; o rascunho do schema já foi validado pelo CLI.
 - Gerenciador de pacotes: pnpm.
 - Frontend: React com TypeScript, responsivo e mobile-first.
 - Formato inicial sugerido: aplicação web; avaliar PWA depois de validar o uso.
+
+## Ambiente local: PostgreSQL com Docker
+
+1. Copie `.env.example` para `.env`. O arquivo `.env` é local e ignorado pelo Git.
+2. Inicie o banco com `docker compose up -d db`.
+3. Confira o estado com `docker compose ps`; o serviço deve aparecer como `healthy`.
+4. Valide o schema com `pnpm prisma:validate`.
+5. Crie ou aplique mudanças de schema no banco local com `pnpm exec prisma migrate dev --name migration_name`.
+6. Gere o cliente com `pnpm prisma:generate` quando necessário.
+
+O Compose publica a porta somente em `127.0.0.1` e guarda os dados no volume `postgres_data`. `docker compose down` para e remove o container, mas preserva o volume. **`docker compose down -v` apaga também o volume e os dados locais; use apenas se quiser resetar o banco intencionalmente.**
+
+O valor de senha do `.env.example` é exclusivamente para desenvolvimento local. Não o reutilize em ambientes públicos ou de produção.
 
 ## Etapas e tarefas
 
@@ -160,15 +176,16 @@ As categorias de perfil olfativo também devem ter nomes padronizados, sem dupli
 - [x] Separar a fragrância compartilhada da apresentação comercial para suportar tamanhos com preços/disponibilidades próprios.
 - [x] Revisar e aprovar o rascunho do schema Prisma em `prisma/schema.prisma`.
 - [x] Validar o schema com Prisma CLI; nenhuma migração foi criada ou aplicada.
-- [ ] Definir como carregar os dados iniciais com seed/importação.
+- [x] Definir o formato inicial do seed: dados tipados em `prisma/seed-data.ts`, persistidos por `prisma/seed.ts`.
 
 ### Etapa 3 — Preparação do projeto
 
 - [ ] Confirmar a stack e a estrutura inicial de pastas.
 - [ ] Criar a aplicação Fastify com TypeScript.
-- [ ] Configurar PostgreSQL local com Docker.
-- [ ] Integrar Prisma e executar a primeira migração.
-- [ ] Preparar e carregar os dados de teste aprovados.
+- [x] Configurar PostgreSQL local com Docker Compose.
+- [x] Integrar Prisma e executar a primeira migração local.
+- [ ] Criar e executar os arquivos de seed com os dados de teste aprovados.
+- [ ] Conferir que os dados carregados correspondem à amostra aprovada.
 
 ### Etapa 4 — Catálogo e recomendações
 
@@ -195,7 +212,7 @@ As categorias de perfil olfativo também devem ter nomes padronizados, sem dupli
 
 ## Próxima tarefa
 
-Definir o formato do seed/importação inicial do catálogo e da loja. Depois, configurar o PostgreSQL local com Docker e criar a primeira migração aprovada.
+Criar os arquivos tipados de dados e o script de seed, então carregar e conferir os 12 perfumes no banco. A disponibilidade marcada como verdadeira é apenas para desenvolvimento até ser revisada na loja.
 
 ## Como atualizar o acompanhamento
 

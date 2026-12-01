@@ -10,7 +10,8 @@
     "prisma:generate": "prisma generate"
   },
   "dependencies": {
-    "@prisma/client": "7.10.1"
+    "@prisma/client": "7.10.1",
+    "dotenv": "^18.0.10"
   },
   "devDependencies": {
     "prisma": "7.10.1"
