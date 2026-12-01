@@ -1,0 +1,120 @@
+// Draft for review. No database migration has been created or applied.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum NoteStage {
+  TOP
+  HEART
+  BASE
+
+  @@map("note_stage")
+}
+
+enum ReferenceType {
+  INSPIRATION
+  SIMILAR
+  ORIGINAL
+
+  @@map("reference_type")
+}
+
+model Brand {
+  id       String    @id @default(uuid())
+  name     String    @unique
+  perfumes Perfume[]
+
+  @@map("brands")
+}
+
+model Perfume {
+  id            String             @id @default(uuid())
+  brandId       String             @map("brand_id")
+  name          String
+  brand         Brand              @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  notes         PerfumeNote[]
+  references    PerfumeReference[]
+  profiles      PerfumeProfile[]
+  presentations Presentation[]
+
+  @@unique([brandId, name])
+  @@map("perfumes")
+}
+
+model PerfumeNote {
+  id        String    @id @default(uuid())
+  perfumeId String    @map("perfume_id")
+  stage     NoteStage
+  name      String
+  perfume   Perfume   @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+
+  @@unique([perfumeId, stage, name])
+  @@map("perfume_notes")
+}
+
+model PerfumeReference {
+  id             String        @id @default(uuid())
+  perfumeId      String        @map("perfume_id")
+  type           ReferenceType
+  referenceName  String?       @map("reference_name")
+  referenceBrand String?       @map("reference_brand")
+  perfume        Perfume       @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+
+  @@map("perfume_references")
+}
+
+model OlfactoryProfile {
+  id       String           @id @default(uuid())
+  name     String           @unique
+  perfumes PerfumeProfile[]
+
+  @@map("olfactory_profiles")
+}
+
+model PerfumeProfile {
+  perfumeId String           @map("perfume_id")
+  profileId String           @map("profile_id")
+  perfume   Perfume          @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  profile   OlfactoryProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([perfumeId, profileId])
+  @@map("perfume_profiles")
+}
+
+model Presentation {
+  id           String        @id @default(uuid())
+  perfumeId    String        @map("perfume_id")
+  volumeMl     Int           @map("volume_ml")
+  perfume      Perfume       @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  catalogItems CatalogItem[]
+
+  @@unique([perfumeId, volumeMl])
+  @@map("presentations")
+}
+
+model Store {
+  id           String        @id @default(uuid())
+  name         String
+  catalogItems CatalogItem[]
+
+  @@map("stores")
+}
+
+model CatalogItem {
+  id             String       @id @default(uuid())
+  storeId        String       @map("store_id")
+  presentationId String       @map("presentation_id")
+  wholesalePrice Decimal      @map("wholesale_price") @db.Decimal(10, 2)
+  isAvailable    Boolean      @map("is_available")
+  store          Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  presentation   Presentation @relation(fields: [presentationId], references: [id], onDelete: Restrict)
+
+  @@unique([storeId, presentationId])
+  @@map("catalog_items")
+}
