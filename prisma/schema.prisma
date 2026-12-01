@@ -1,8 +1,8 @@
-// Draft for review. No database migration has been created or applied.
+// Prisma schema for the perfume catalog.
 
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  output   = "../generated/prisma"
 }
 
 datasource db {
